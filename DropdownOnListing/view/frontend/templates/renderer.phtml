@@ -1,0 +1,57 @@
+<?php
+/**
+ * Copyright © Magento, Inc. All rights reserved.
+ * See COPYING.txt for license details.
+ */
+?>
+
+<?php
+$_product    = $block->getProduct();
+
+$_attributes = $block->decorateArray($block->getAllowAttributes());
+?>
+<?php if ($_product->isSaleable() && count($_attributes)):?>
+    <?php foreach ($_attributes as $_attribute): ?>
+        <div class="field configurable required" 
+        data-product-configurable="configurable-<?= /* @noEscape */ $_product->getId() ?>">
+            <label class="label" for="attribute<?= $escaper->escapeHtmlAttr($_attribute->getAttributeId()) ?>">
+                <span><?= $escaper->escapeHtml($_attribute->getProductAttribute()->getStoreLabel()) ?></span>
+            </label>
+            <div class="control">
+                <select name="super_attribute[<?= $escaper->escapeHtmlAttr($_attribute->getAttributeId()) ?>]"
+                        data-selector="super_attribute[<?= $escaper->escapeHtmlAttr($_attribute->getAttributeId()) ?>]"
+                        data-validate="{required:true}"
+                        id="attribute<?= $escaper->escapeHtmlAttr($_attribute->getAttributeId()) ?>"
+                        class="super-attribute-select">
+                    <option value=""><?= $escaper->escapeHtml(__('Choose an Option...')) ?></option>
+                </select>
+            </div>
+        </div>
+    <?php endforeach; ?>
+    <script type="text/x-magento-init">
+    {
+        "[data-product-configurable=configurable-<?= /* @noEscape */ $_product->getId() ?>]": {
+            "InvigorateSystems_DropdownOnListing/js/configurable": {
+                "spConfig": <?= /* @noEscape */ $block->getJsonConfig($_product) ?>,
+                "selectorProduct":"#product-item-info_<?= /* @noEscape */ $_product->getId() ?>",
+                "mediaGallerySelector": "#product-item-info_<?= $escaper->escapeJs($_product->getId()) ?> .product-image-container",
+                "normalPriceLabelSelector": "#product-item-info_<?= $escaper->escapeJs($_product->getId()) ?> .normal-price .price-label",
+                "gallerySwitchStrategy": "replace",
+                "productFormSelecter": "#product-item-info_<?= /* @noEscape */ $_product->getId() ?> form[data-role=tocart-form]"
+            }
+        }
+    }
+    </script>
+    <script type="text/x-magento-init">
+        {
+            "[data-role=priceBox][data-price-box=product-id-<?= /* @noEscape */ $_product->getId() ?>]": {
+                "priceBox": {
+                    "priceConfig": {
+                        "priceFormat": <?= /* @noEscape */ $block->getPriceFormatJson() ?>,
+                        "prices": <?= /* @noEscape */ $block->getPricesJson($_product) ?>
+                    }
+                }
+            }
+        }
+    </script>
+<?php endif;?>

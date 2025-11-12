@@ -1,0 +1,7 @@
+.admin__menu #menu-invigoratesystems-base-main-menu.level-0 > a:before {
+    content: url('../images/invigorate.png');
+    height: 32px;
+}
+.admin__menu .level-0#menu-invigoratesystems-base-main-menu > .submenu > ul > .level-1:only-of-type > .submenu-group-title {
+  display: block;
+}

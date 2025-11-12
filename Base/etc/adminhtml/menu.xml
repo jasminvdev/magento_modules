@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Backend:etc/menu.xsd">
+    <menu>
+        <add id="InvigorateSystems_Base::main_menu"
+             title="Invigorate Systems"
+             module="InvigorateSystems_Base"
+             sortOrder="10"
+             resource="InvigorateSystems_Base::main_menu"/>
+    </menu>
+</config>
