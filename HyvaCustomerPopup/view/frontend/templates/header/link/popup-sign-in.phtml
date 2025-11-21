@@ -1,0 +1,65 @@
+<?php
+/**
+ * Popup customer login entry point for the Hyvä header.
+ */
+declare(strict_types=1);
+use Hyva\Theme\Block\SortableItem;
+use Hyva\Theme\Model\ViewModelRegistry;
+use Hyva\Theme\ViewModel\HeroiconsOutline;
+use Hyva\Theme\ViewModel\HyvaCsp;
+use Hyva\Theme\ViewModel\Modal;
+use Magento\Customer\Model\Account\Redirect;
+use Magento\Framework\Escaper;
+
+/** @var SortableItem $block */
+/** @var Escaper $escaper */
+/** @var ViewModelRegistry $viewModels */
+
+$label = $block->getLabel() ?: __('Sign In');
+$viewModels = $viewModels ?? $block->getData('viewModels');
+
+/** @var Modal $modalViewModel */
+$modalViewModel = $viewModels->require(Modal::class);
+/** @var HeroiconsOutline $heroiconsOutline */
+$heroiconsOutline = $viewModels->require(HeroiconsOutline::class);
+/** @var HyvaCsp $hyvaCsp */
+$hyvaCsp = $viewModels->require(HyvaCsp::class);
+
+$dialogTitleId = 'customer-login-modal-title';
+?>
+
+<div class="block px-4 py-2 lg:px-5 lg:py-2"
+     x-data="customerPopupLogin()"
+>
+    <a id="<?= $escaper->escapeHtmlAttr($block->getNameInLayout()) ?>"
+       class="inline-flex items-center gap-2"
+       @click.prevent="open($event)"
+       href="<?= $escaper->escapeUrl($block->getUrl('customer/account/login')) ?>"
+       title="<?= $escaper->escapeHtmlAttr($label) ?>"
+    >
+        <?= $heroiconsOutline->userAddHtml('', 20, 20, ['aria-hidden' => 'true']); ?>
+        <span><?= $escaper->escapeHtml($label) ?></span>
+    </a>
+</div>
+
+<script>
+    function customerPopupLogin() {
+        return {
+            popupEnabled: <?= !$block->getData('popup_enabled') ? 'false' : 'true' ?>,
+            open(event) {
+                if (!this.popupEnabled) {
+                    window.location.href = event.target.closest('a').href;
+                    return;
+                }
+                hyva.setCookie && hyva.setCookie(
+                    '<?= $escaper->escapeJs(Redirect::LOGIN_REDIRECT_URL) ?>',
+                    window.location.href,
+                    1
+                );
+                this.$dispatch('hyva-modal-show', {dialog: 'invi-login-popup', focusAfterHide: event.target});
+            }
+        }
+    }
+</script>
+<?php $hyvaCsp->registerInlineScript(); ?>
+

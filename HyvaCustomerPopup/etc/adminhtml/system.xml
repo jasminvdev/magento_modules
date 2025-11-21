@@ -1,0 +1,29 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * System configuration for InvigorateSystems_HyvaCustomerPopup
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Config:etc/system_file.xsd">
+    <system>
+        <tab id="invigorate" translate="label" sortOrder="200">
+            <label>Invigorate Systems</label>
+        </tab>
+        <section id="hyva_customer_popup" translate="label" type="text" sortOrder="100" showInDefault="1" showInWebsite="1" showInStore="1">
+            <label>Hyvä Customer Popup</label>
+            <tab>invigorate</tab>
+            <resource>InvigorateSystems_HyvaCustomerPopup::config</resource>
+            <group id="general" translate="label" type="text" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>General Settings</label>
+                <field id="enabled" translate="label comment" type="select" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Enable Customer Popup</label>
+                    <comment>Enable popup-based login and registration for Hyvä theme</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+            </group>
+        </section>
+    </system>
+</config>
+
+

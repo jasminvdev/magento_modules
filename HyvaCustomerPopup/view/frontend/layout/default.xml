@@ -1,0 +1,57 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Layout adjustments for the Hyvä customer popup login.
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <update handle="hyva_modal"/>
+    <body>
+        <referenceBlock name="customer.header.sign.in.link">
+            <action method="setTemplate">
+                <argument name="template" xsi:type="string">
+                    InvigorateSystems_HyvaCustomerPopup::header/link/popup-sign-in.phtml
+                </argument>
+            </action>
+            <action method="setData">
+                <argument name="key" xsi:type="string">popup_enabled</argument>
+                <argument name="value" xsi:type="boolean">true</argument>
+            </action>
+        </referenceBlock>
+        <referenceBlock name="customer.header.register.link">
+            <action method="setTemplate">
+                <argument name="template" xsi:type="string">
+                    InvigorateSystems_HyvaCustomerPopup::header/link/popup-register.phtml
+                </argument>
+            </action>
+             <action method="setData">
+                <argument name="key" xsi:type="string">popup_enabled</argument>
+                <argument name="value" xsi:type="boolean">true</argument>
+            </action>
+        </referenceBlock>
+        <referenceContainer name="before.body.end">
+            <block class="Magento\Customer\Block\Form\Login"
+                   name="invi.customer.login.popup"
+                   template="InvigorateSystems_HyvaCustomerPopup::popup/popup-sign-in.phtml"
+                    >
+                <container name="form.additional.info" as="form_additional_info"/>
+            </block>
+            <block class="Magento\Customer\Block\Form\Register"
+                   name="invi.customer.register.popup"
+                   template="InvigorateSystems_HyvaCustomerPopup::popup/popup-register.phtml"
+                   >
+               <arguments>
+                    <argument name="attribute_data" xsi:type="object">Magento\Customer\Block\DataProviders\AddressAttributeData</argument>
+                    <argument name="post_code_config" xsi:type="object">Magento\Customer\Block\DataProviders\PostCodesPatternsAttributeData</argument>
+                    <argument name="button_lock_manager" xsi:type="object">Magento\Framework\View\Element\ButtonLockManager</argument>
+                </arguments>
+                <container name="form.additional.info" as="form_additional_info"/>
+                <container name="fieldset.create.info.additional" as="fieldset_create_info_additional"/>
+                <container name="customer.form.register.fields.before" as="form_fields_before" label="Form Fields Before" htmlTag="div" htmlClass="customer-form-before"/>
+            </block>
+
+        </referenceContainer>
+    </body>
+</page>
+

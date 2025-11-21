@@ -1,0 +1,255 @@
+<?php
+/**
+ * Hyvä Themes - https://hyva.io
+ * Copyright © Hyvä Themes. All rights reserved.
+ * See COPYING.txt for license details.
+ */
+
+declare(strict_types=1);
+
+use Hyva\Theme\Model\ViewModelRegistry;
+use Hyva\Theme\ViewModel\Customer\LoginButton;
+use Hyva\Theme\ViewModel\HeroiconsOutline;
+use Hyva\Theme\ViewModel\HeroiconsSolid;
+use Hyva\Theme\ViewModel\HyvaCsp;
+use Hyva\Theme\ViewModel\ReCaptcha;
+use Magento\Customer\Block\Form\Login;
+use Magento\Framework\Escaper;
+
+/** @var Escaper $escaper */
+/** @var Login $block */
+/** @var LoginButton $loginButtonViewModel */
+/** @var ViewModelRegistry $viewModels */
+/** @var ReCaptcha $recaptcha */
+/** @var HeroiconsOutline $heroiconsoutline */
+/** @var HeroiconsSolid $heroiconssolid */
+/** @var HyvaCsp $hyvaCsp */
+
+$heroiconsoutline = $viewModels->require(HeroiconsOutline::class);
+$heroiconssolid = $viewModels->require(HeroiconsSolid::class);
+$loginButtonViewModel = $viewModels->require(LoginButton::class);
+$hyvaCsp = $viewModels->require(HyvaCsp::class);
+
+// Disabling autocomplete on form fields is not recommended,
+// Enable it in Stores->Configuration->Customers configuration->Password Options
+
+// Do not replace this with $viewModels->require(ReCaptcha::class); that might break the dependency
+// on the Magento_ReCaptchaCustomer module
+$recaptcha = $block->getData('viewModelRecaptcha');
+ob_start();  
+?>
+ <form class="form form-login"
+      action="<?= $escaper->escapeUrl($block->getUrl('customer/ajax/login')) ?>"
+      method="post"
+      x-data="initCustomerLoginFormData()"
+      @submit.prevent="submitForm()"
+      id="customer-login-form">
+    <?= $block->getBlockHtml('formkey') ?>
+    <fieldset class="fieldset login">
+        <div class="flex items-start justify-between mb-3">
+            <legend class="mb-0">
+                <h2 class="text-xl font-medium title-font">
+                    <?= $escaper->escapeHtml(__('Login')) ?>
+                </h2>
+            </legend>
+            <button
+                type="button"
+                class="p-2 text-gray-500 hover:text-gray-900 transition"
+                @click="closeModal()"
+                aria-label="<?= $escaper->escapeHtmlAttr(__('Close login popup')) ?>"
+            >
+                <?= $heroiconsoutline->xHtml('', 20, 20, ['aria-hidden' => 'true']); ?>
+            </button>
+        </div>
+        <p class="mb-8">
+            <?= $escaper->escapeHtml(__('If you have an account, sign in with your email address.')) ?>
+        </p>
+        <div class="field email required">
+            <label class="label" for="email">
+                <span><?= $escaper->escapeHtml(__('Email')) ?></span>
+            </label>
+            <div class="control">
+                <input name="login[username]"
+                       class="form-input w-full"
+                       required
+                       value="<?= $escaper->escapeHtmlAttr($block->getUsername()) ?>"
+                       autocomplete="<?= $block->isAutocompleteDisabled() ? 'off' : 'username' ?>"
+                       id="email"
+                       type="email"
+                       title="<?= $escaper->escapeHtmlAttr(__('Email')) ?>"
+                >
+            </div>
+        </div>
+        <div class="field password required">
+            <label for="pass" class="label">
+                <span><?= $escaper->escapeHtml(__('Password')) ?></span>
+            </label>
+            <div class="control flex items-center">
+                <div class="sr-only" aria-live="polite">
+                    <span x-show="!showPassword">
+                        <?= $escaper->escapeHtml(__('Password hidden')) ?>
+                    </span>
+                    <template x-if="showPassword">
+                        <span>
+                            <?= $escaper->escapeHtml(__('Password shown')) ?>
+                        </span>
+                    </template>
+                </div>
+                <input name="login[password]"
+                    class="form-input w-full"
+                    required
+                    :type="showPassword ? 'text' : 'password'"
+                    autocomplete="<?= $block->isAutocompleteDisabled() ? 'off' : 'current-password' ?>"
+                    id="pass"
+                    title="<?= $escaper->escapeHtmlAttr(__('Password')) ?>"
+                >
+                <button
+                    type="button"
+                    x-on:click="showPassword = !showPassword"
+                    :aria-pressed="showPassword ? 'true' : 'false'"
+                    class="px-4 py-3"
+                    :aria-label="showPassword ? '<?= $escaper->escapeJs(__('Hide Password')) ?>' : '<?= $escaper->escapeJs(__('Show Password')) ?>'"
+                >
+                    <?= $heroiconssolid->eyeHtml('', 20, 20, ['x-show' => '!showPassword', 'aria-hidden' => 'true']); ?>
+                    <template x-if="showPassword">
+                        <?= $heroiconssolid->eyeOffHtml('', 20, 20, ['aria-hidden' => 'true']); ?>
+                    </template>
+                </button>
+            </div>
+        </div>
+
+        <?= $recaptcha ? $recaptcha->getInputHtml(ReCaptcha::RECAPTCHA_FORM_ID_CUSTOMER_LOGIN) : '' ?>
+        <?= $block->getChildHtml('form_additional_info') ?>
+        <div class="actions-toolbar pt-6 pb-2">
+                <button type="submit" 
+                        class="btn btn-primary" 
+                        name="send"
+                        :disabled="isLoading"
+                        :class="{'opacity-75 cursor-not-allowed': isLoading}"
+                    <?php if ($loginButtonViewModel->disabled()): ?> disabled data-recaptcha-btn<?php endif; ?>
+                >
+                    <span x-show="!isLoading"><?= $escaper->escapeHtml(__('Sign In')) ?></span>
+                    <span x-cloak x-show="isLoading"><?= $escaper->escapeHtml(__('Signing in...')) ?></span>
+                </button>
+                <a class="underline" href="<?= $escaper->escapeUrl(
+                    $block->getForgotPasswordUrl()
+                ) ?>"><span><?= $escaper->escapeHtml(__('Forgot Your Password?')) ?></span>
+                </a>
+        </div>
+        <div>
+            <template x-if="displayErrorMessage">
+                <p class="text-red flex items-center">
+                    <span class="inline-block w-8 h-8 mr-3">
+                        <?= $heroiconsoutline->exclamationCircleHtml('', 24, 24, ['aria-hidden' => true]); ?>
+                    </span>
+                    <template x-for="errorMessage in errorMessages">
+                        <span x-html="errorMessage"></span>
+                    </template>
+                </p>
+            </template>
+        </div>
+    </fieldset>
+</form>
+<div class="w-full">
+    <?= $recaptcha ? $recaptcha->getLegalNoticeHtml(ReCaptcha::RECAPTCHA_FORM_ID_CUSTOMER_LOGIN) : '' ?>
+</div>
+<?php
+    $modalContent = ob_get_clean();
+    $modalViewModel = $viewModels->require(\Hyva\Theme\ViewModel\Modal::class);
+    $modal = $modalViewModel->createModal()
+      ->withDialogRefName('invi-login-popup')
+      ->withContent($modalContent)
+      ->withAriaLabelledby('invi-login-popup')
+      ->addDialogClass('relative', 'sm:w-1/2', 'md:w-1/2', 'lg:w-1/3', 'xl:w-1/3', '2xl:w-1/3', 'm-2');
+?>
+<div x-data="hyvaModal()">
+    <?= /** @noEscape */ $modal ?>
+</div>
+<script>
+    function initCustomerLoginFormData() {
+        return {
+            errors: 0,
+            hasCaptchaToken: 0,
+            showPassword: false,
+            displayErrorMessage: false,
+            errorMessages: [],
+            isLoading: false,
+            setErrorMessages(messages) {
+                this.errorMessages = [messages]
+                this.displayErrorMessage = this.errorMessages.length
+            },
+            closeModal() {
+                window.hyva?.modal?.pop();
+            },
+            async submitForm() {
+                if (this.isLoading) {
+                    return;
+                }
+                
+                const $form = document.querySelector('#customer-login-form');
+                <?= $recaptcha ? $recaptcha->getValidationJsHtml(ReCaptcha::RECAPTCHA_FORM_ID_CUSTOMER_LOGIN) : '' ?>
+
+                if (this.errors !== 0) {
+                    return;
+                }
+
+                const emailInput = $form.querySelector('input[name="login[username]"]');
+                const passwordInput = $form.querySelector('input[name="login[password]"]');
+                
+                if (!emailInput || !passwordInput) {
+                    this.setErrorMessages('<?= $escaper->escapeJs(__('Please enter your email and password.')) ?>');
+                    return;
+                }
+
+                const username = emailInput.value.trim();
+                const password = passwordInput.value;
+
+                if (!username || !password) {
+                    this.setErrorMessages('<?= $escaper->escapeJs(__('A login and a password are required.')) ?>');
+                    return;
+                }
+
+                this.isLoading = true;
+                this.displayErrorMessage = false;
+                this.errorMessages = [];
+
+                try {
+                    const response = await fetch('<?= $escaper->escapeUrl($block->getUrl('customer/ajax/login')) ?>', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-Requested-With': 'XMLHttpRequest'
+                        },
+                        body: JSON.stringify({
+                            username: username,
+                            password: password
+                        })
+                    });
+
+                    if (!response.ok) {
+                        throw new Error('Network response was not ok');
+                    }
+
+                    const result = await response.json();
+
+                    if (result.errors) {
+                        this.setErrorMessages(result.message || '<?= $escaper->escapeJs(__('Invalid login or password.')) ?>');
+                        this.isLoading = false;
+                    } else {
+                        // Success - redirect or reload
+                        if (result.redirectUrl) {
+                            window.location.href = result.redirectUrl;
+                        } else {
+                            window.location.reload();
+                        }
+                    }
+                } catch (error) {
+                    console.error('Login error:', error);
+                    this.setErrorMessages('<?= $escaper->escapeJs(__('Something went wrong. Please try again.')) ?>');
+                    this.isLoading = false;
+                }
+            }
+        }
+    }
+</script>
+<?php $hyvaCsp->registerInlineScript(); ?>
