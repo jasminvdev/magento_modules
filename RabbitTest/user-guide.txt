@@ -1,0 +1,30 @@
+sudo apt update
+sudo apt install rabbitmq-server
+sudo systemctl enable rabbitmq-server
+sudo systemctl start rabbitmq-server
+sudo systemctl status rabbitmq-server
+sudo rabbitmq-plugins enable rabbitmq_management
+
+#http://your-server-ip:15672
+
+sudo rabbitmqctl add_user magento magento123
+sudo rabbitmqctl set_user_tags magento administrator
+sudo rabbitmqctl set_permissions -p / magento ".*" ".*" ".*"
+
+#Magento 2 Configuration
+#Update app/etc/env.php:
+'queue' => [
+    'amqp' => [
+        'host' => '127.0.0.1',
+        'port' => '5672',
+        'user' => 'magento',
+        'password' => 'magento123',
+        'virtualhost' => '/'
+    ]
+],
+
+
+php bin/magento setup:upgrade
+php bin/magento cache:flush
+php bin/magento queue:consumers:list
+php bin/magento queue:consumers:start async.operations.all
