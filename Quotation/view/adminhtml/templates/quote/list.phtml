@@ -1,0 +1,61 @@
+<?php
+/** @var \Invigorate\Quotation\Block\Adminhtml\Quote\QuoteList $block */
+$collection = $block->getQuotes();
+$quotes = $collection ? $collection->getItems() : [];
+?>
+
+<div class="admin__page-section">
+    <h2><?= $block->escapeHtml(__('Submitted Quotations')) ?></h2>
+
+    <table class="data-grid admin__table-primary invq-list-table">
+        <thead>
+        <tr>
+            <th><?= $block->escapeHtml(__('Quote ID')) ?></th>
+            <th><?= $block->escapeHtml(__('Customer Email')) ?></th>
+            <th><?= $block->escapeHtml(__('Items Qty')) ?></th>
+            <th><?= $block->escapeHtml(__('Subtotal')) ?></th>
+            <th><?= $block->escapeHtml(__('Status')) ?></th>
+            <th><?= $block->escapeHtml(__('Expire')) ?></th>
+            <th><?= $block->escapeHtml(__('Action')) ?></th>
+        </tr>
+        </thead>
+        <tbody>
+        <?php foreach ($quotes as $quote): ?>
+            <?php
+                $quoteId = (int)$quote->getId();
+                $email = (string)$quote->getCustomerEmail();
+                $itemsQty = (float)$quote->getItemsQty();
+                $subtotal = (float)$quote->getSubtotal();
+                $status = (int)$quote->getData('is_submited');
+                $expire = (string)($quote->getData('quotation_expire') ?? '');
+                if ($status === 2) {
+                    $statusLabel = __('Proposal Sent');
+                } elseif ($status === -1) {
+                    $statusLabel = __('Rejected');
+                } else {
+                    $statusLabel = __('Submitted');
+                }
+            ?>
+            <tr>
+                <td><?= $quoteId ?></td>
+                <td><?= $block->escapeHtml($email) ?></td>
+                <td><?= $itemsQty ?></td>
+                <td><?= $block->escapeHtml((string)$subtotal) ?></td>
+                <td><?= $block->escapeHtml((string)$statusLabel) ?></td>
+                <td><?= $block->escapeHtml($expire !== '' ? substr($expire, 0, 10) : '') ?></td>
+                <td>
+                    <a class="action-default"
+                       href="<?= $block->escapeUrl($block->getUrl('invigoratequotation/quote/edit', ['quote_id' => $quoteId])) ?>">
+                        <?= $block->escapeHtml(__('Edit')) ?>
+                    </a>
+                </td>
+            </tr>
+        <?php endforeach; ?>
+        </tbody>
+    </table>
+
+    <?php if (!$quotes): ?>
+        <p class="invq-empty-state"><?= $block->escapeHtml(__('No submitted quotations found.')) ?></p>
+    <?php endif; ?>
+</div>
+

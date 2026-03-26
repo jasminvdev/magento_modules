@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:Event/etc/events.xsd">
+    <event name="customer_login">
+        <observer name="invigorate_assign_quotation_after_customer_login"
+                  instance="Invigorate\Quotation\Observer\AssignQuotationToCustomerObserver"/>
+    </event>
+    <event name="checkout_onepage_controller_success_action">
+        <observer name="invigorate_mark_proposal_link_used_on_order"
+                  instance="Invigorate\Quotation\Observer\MarkProposalUsedOnOrderObserver"/>
+    </event>
+</config>
+

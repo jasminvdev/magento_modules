@@ -1,0 +1,23 @@
+<!--@subject Quotation Proposal Sent #{{var quote_id}} @-->
+<!--@vars {
+ "quote_id":"Quote ID",
+ "customer_email":"Customer Email",
+ "proposal_link":"Proposal checkout link",
+ "quotation_expire":"Quotation Expire"
+} @-->
+<p>Hello,</p>
+
+<p>Your quotation #{{var quote_id}} has been sent to you for approval.</p>
+
+<p>
+    Please review and checkout your quotation using the link below:
+    <br/>
+    <a href="{{var proposal_link}}">{{var proposal_link}}</a>
+</p>
+
+{{if quotation_expire}}
+    <p>The link will expire on: <strong>{{var quotation_expire}}</strong></p>
+{{/if}}
+
+<p>Thank you.</p>
+

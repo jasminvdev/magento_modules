@@ -1,0 +1,47 @@
+<?php
+/** @var \Invigorate\Quotation\Block\AddToQuote $block */
+
+// Try to get product from standard product.info block first, then from data as fallback
+$productInfoBlock = $block->getLayout()->getBlock('product.info');
+$product = $productInfoBlock ? $productInfoBlock->getProduct() : ($block->getData('product') ?: null);
+
+if ($product && $product->getId() && $block->canShowButton()) :
+?>
+    <div class="product-addtoquote">
+        <button type="button"
+                id="product-addtoquote-button"
+                title="<?= $block->escapeHtmlAttr(__($block->getButtonLabel())) ?>"
+                class="action secondary toquote">
+            <span><?= $block->escapeHtml(__($block->getButtonLabel())) ?></span>
+        </button>
+    </div>
+    <script>
+        (function () {
+            var addToQuoteBtn = document.getElementById('product-addtoquote-button');
+            var addToCartForm = document.getElementById('product_addtocart_form');
+            if (!addToQuoteBtn || !addToCartForm) {
+                return;
+            }
+
+            addToQuoteBtn.addEventListener('click', function () {
+                var quoteUrl = "<?= $block->escapeJs($block->getUrl('quotation/quote/add')) ?>";
+                var originalAction = addToCartForm.getAttribute('action');
+
+                addToCartForm.setAttribute('action', quoteUrl);
+
+                // Trigger native product form submit so configurable/options validation works exactly like Add to Cart.
+                if (typeof addToCartForm.requestSubmit === 'function') {
+                    addToCartForm.requestSubmit();
+                } else {
+                    addToCartForm.submit();
+                }
+
+                // Restore action quickly in case submit is blocked by validation.
+                window.setTimeout(function () {
+                    addToCartForm.setAttribute('action', originalAction);
+                }, 0);
+            });
+        }());
+    </script>
+<?php endif; ?>
+

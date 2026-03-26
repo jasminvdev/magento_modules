@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Store:etc/config.xsd">
+    <default>
+        <invigorate_quotation>
+            <general>
+                <enabled>1</enabled>
+                <button_label>Add to Quote</button_label>
+                <miniquote_enabled>1</miniquote_enabled>
+                <allow_guest>1</allow_guest>
+                <allow_price_change>0</allow_price_change>
+                <product_apply_mode>all_products</product_apply_mode>
+                <customer_groups></customer_groups>
+            </general>
+        </invigorate_quotation>
+    </default>
+</config>
+

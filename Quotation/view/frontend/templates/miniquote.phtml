@@ -1,0 +1,104 @@
+<?php
+/** @var \Invigorate\Quotation\Block\MiniQuote $block */
+
+if (!$block->isEnabled()) {
+    return;
+}
+
+?>
+
+<div class="miniquote-wrapper"
+     data-block="miniquote"
+     data-role="miniquote"
+     data-quotation-url="<?= $block->escapeUrl($block->getQuotationUrl()) ?>">
+    <a class="action showquote"
+       data-role="miniquote-link"
+       href="<?= $block->escapeUrl($block->getQuotationUrl()) ?>">
+        <span class="text"><?= $block->escapeHtml(__('My Quotation')) ?></span>
+        <span class="counter qty empty"
+              data-role="miniquote-counter"
+              aria-label="<?= $block->escapeHtml(__('Quotation items count')) ?>">0</span>
+    </a>
+
+    <div class="block miniquote-dropdown"
+         data-role="miniquote-dropdown"
+         data-mage-init='{"dropdownDialog":{
+            "appendTo":"[data-block=miniquote]",
+            "triggerTarget":".showquote",
+            "timeout":"2000",
+            "closeOnMouseLeave":false,
+            "closeOnEscape":true,
+            "buttons":[]
+         }}'
+         role="dialog"
+         aria-label="<?= $block->escapeHtml(__('Quotation Items')) ?>">
+        <div class="miniquote-summary">
+            <div class="miniquote-subtotal">
+                <span class="label"><?= $block->escapeHtml(__('Subtotal')) ?></span>
+                <span class="value" data-role="miniquote-subtotal">$0.00</span>
+            </div>
+        </div>
+        <div class="miniquote-items" data-role="miniquote-items"></div>
+        <div class="miniquote-actions">
+            <a class="action view-quotation" href="<?= $block->escapeUrl($block->getQuotationUrl()) ?>">
+                <?= $block->escapeHtml(__('View quotation')) ?>
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+    require(['Magento_Customer/js/customer-data', 'jquery'], function (customerData, $) {
+        'use strict';
+
+        var section = customerData.get('quotation');
+        var $wrapper = $('[data-role="miniquote"]').first();
+        var $counter = $wrapper.find('[data-role="miniquote-counter"]');
+        var $dropdown = $wrapper.find('[data-role="miniquote-dropdown"]');
+        var $subtotal = $wrapper.find('[data-role="miniquote-subtotal"]');
+        var $items = $wrapper.find('[data-role="miniquote-items"]');
+
+        function render(data) {
+            data = data || {};
+            var items = data.items || [];
+            var count = parseFloat(data.summary_count || 0);
+
+            $counter
+                .toggleClass('empty', !(count > 0))
+                .text(count.toLocaleString());
+
+            if (count > 0) {
+                $subtotal.text(data.subtotal || '$0.00');
+                $items.empty();
+                items.forEach(function (it) {
+                    var $row = $('<div/>', {'class': 'miniquote-item'});
+                    var url = it.product_url || '#';
+                    var name = it.product_name || '';
+                    var qty = it.qty || 0;
+
+                    var $link = $('<a/>', {
+                        'class': 'miniquote-item-name',
+                        'href': url,
+                        'text': name
+                    });
+                    var $qty = $('<span/>', {'class': 'miniquote-item-qty', 'text': 'x' + qty});
+
+                    $row.append($link).append($qty);
+                    $items.append($row);
+                });
+            } else {
+                $dropdown.hide();
+                $items.empty();
+                $subtotal.text('$0.00');
+            }
+        }
+
+        // Initial render
+        render(section());
+        // Force initial fetch (so it works even if the section wasn't preloaded into storage)
+        customerData.reload(['quotation'], false);
+        // Subscribe to updates (login/logout/add-to-quote redirects reload header)
+        section.subscribe(render);
+    });
+</script>
+

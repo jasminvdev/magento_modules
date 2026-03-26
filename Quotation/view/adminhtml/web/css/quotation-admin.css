@@ -1,0 +1,96 @@
+/* Admin styles for quotation edit page (isolated under .invigorate-quotation-admin). */
+
+.invigorate-quotation-admin .admin__page-section h2 {
+    margin-bottom: 16px;
+}
+
+.invigorate-quotation-admin .admin__fieldset-wrapper {
+    padding: 12px 0;
+}
+
+.invigorate-quotation-admin .invq-quotation-information-table th,
+.invigorate-quotation-admin .invq-quotation-edit-table th,
+.invigorate-quotation-admin .invq-customer-information-table th {
+    width: 260px;
+    white-space: nowrap;
+}
+
+.invigorate-quotation-admin .invq-totals {
+    margin-top: 16px;
+    padding-top: 10px;
+    border-top: 1px solid #e6e6e6;
+}
+
+.invigorate-quotation-admin .invq-order-totals-table {
+    width: 100%;
+}
+
+.invigorate-quotation-admin .invq-fieldset-spaced {
+    margin-bottom: 16px;
+}
+
+.invigorate-quotation-admin .invq-note-tight {
+    margin-top: 6px;
+}
+
+.invigorate-quotation-admin .invq-section-title-spaced {
+    margin-top: 8px;
+}
+
+.invigorate-quotation-admin .invq-option-list {
+    margin-top: 6px;
+}
+
+.invigorate-quotation-admin .invq-actions {
+    margin-top: 16px;
+}
+
+.invigorate-quotation-admin .invq-note-spaced {
+    margin-top: 10px;
+}
+
+.invigorate-quotation-admin .invq-totals-spaced {
+    margin-top: 16px;
+}
+
+.invigorate-quotation-admin #quotation-items-grid {
+    width: 100%;
+    border: 0;
+    border-collapse: separate;
+    background: transparent;
+}
+
+.invigorate-quotation-admin #quotation-items-grid thead th {
+    /* Let Magento admin__table-secondary handle header styling */
+    background: inherit;
+}
+
+/* .invigorate-quotation-admin #quotation-items-grid tbody td {
+} */
+
+.invigorate-quotation-admin #quotation-items-grid input[type="number"] {
+    width: 140px;
+}
+
+/* Responsive: 1 column */
+@media (max-width: 1024px) {
+    .invigorate-quotation-admin .invq-summary {
+        grid-template-columns: 1fr;
+        column-gap: 0;
+    }
+}
+
+/* Notes spacing in the editable fieldset */
+.invigorate-quotation-admin p.invq-notes {
+    margin: 0;
+    margin-top: 10px;
+}
+
+.invq-list-table {
+    width: 100%;
+    margin-top: 12px;
+}
+
+.invq-empty-state {
+    margin-top: 12px;
+}

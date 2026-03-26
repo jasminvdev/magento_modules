@@ -1,0 +1,27 @@
+<?php
+declare(strict_types=1);
+
+/** @var $block \Invigorate\Quotation\Block\QuoteSuccess */
+$quoteId = (int)$block->getData('quote_id');
+$customerEmail = (string)$block->getData('customer_email');
+?>
+<div class="quotation-success checkout-success" data-role="quotation-success">
+    <p><?= $block->escapeHtml(__('Your quotation has been submitted.')) ?></p>
+
+    <?php if ($quoteId): ?>
+        <p><?= $block->escapeHtml(__('Quotation ID: %1', $quoteId)) ?></p>
+    <?php endif; ?>
+
+    <?php if ($customerEmail): ?>
+        <p><?= $block->escapeHtml(__('We will contact %1 shortly.', $customerEmail)) ?></p>
+    <?php endif; ?>
+
+    <div class="actions-toolbar">
+        <div class="primary">
+            <a class="action primary continue" href="<?= $block->escapeUrl($block->getContinueUrl()) ?>">
+                <span><?= $block->escapeHtml(__('Continue Shopping')) ?></span>
+            </a>
+        </div>
+    </div>
+</div>
+

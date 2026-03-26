@@ -1,0 +1,111 @@
+.quotation-page {
+    margin: 20px 0 40px;
+}
+
+.quotation-container {
+    display: block;
+}
+.form.form-quotation{
+    width: 100%;
+    display: flex;
+    gap: 30px;
+    align-items: flex-start;
+}
+.quotation-items {
+    flex: 1 1 auto;
+}
+
+.quotation-items table {
+    width: 100%;
+}
+
+.quotation-items th,
+.quotation-items td {
+    padding: 10px;
+    vertical-align: middle;
+}
+
+.quotation-summary {
+    flex: 0 0 260px;
+    background: #f5f5f5;
+    padding: 20px;
+    border-radius: 3px;
+    min-width: 260px;
+}
+
+.quotation-summary-title {
+    display: block;
+    font-size: 1.4rem;
+    margin-bottom: 10px;
+}
+
+.quotation-summary-content .quotation-totals-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+}
+
+.quotation-summary-content .label {
+    font-weight: 600;
+}
+
+.quotation-summary-content .price {
+    font-weight: 600;
+}
+
+.quotation-actions {
+    margin-top: 15px;
+    display: flex;
+    gap: 10px;
+}
+
+.quotation-actions .quotation-update,
+.quotation-actions .quotation-clear {
+    min-width: 160px;
+}
+
+.quotation-summary-actions {
+    margin-top: 12px;
+}
+
+.quotation-summary-actions .quotation-submit {
+    min-width: 180px;
+}
+
+.quotation-customer-email {
+    margin-top: 10px;
+}
+
+.quotation-customer-email-label {
+    display: block;
+    margin-bottom: 6px;
+}
+
+.quotation-customer-email-input {
+    width: 100%;
+    padding: 6px 8px;
+}
+
+.quotation-item-options {
+    margin: 8px 0 0;
+}
+
+.quotation-item-options dt {
+    font-weight: 600;
+    margin: 0;
+}
+
+.quotation-item-options dd {
+    margin: 0 0 4px;
+}
+
+@media (max-width: 991px) {
+    .form.form-quotation {
+        flex-direction: column;
+    }
+
+    .quotation-summary {
+        width: 100%;
+        min-width: 0;
+    }
+}

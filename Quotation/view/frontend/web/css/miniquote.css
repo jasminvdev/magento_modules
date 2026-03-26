@@ -1,0 +1,73 @@
+.miniquote-wrapper {
+    display: inline-block;
+    margin-left: 15px;
+    position: relative;
+}
+
+.miniquote-wrapper .showquote {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+}
+
+.miniquote-wrapper .counter {
+    display: inline-block;
+    min-width: 18px;
+    text-align: center;
+    background: #e5e5e5;
+    border-radius: 10px;
+    padding: 2px 6px;
+    font-size: 12px;
+}
+
+.miniquote-dropdown {
+    position: absolute;
+    right: 0;
+    top: 100%;
+    background: #fff;
+    border: 1px solid #ddd;
+    padding: 12px 14px;
+    width: 320px;
+    z-index: 10;
+    display: none;
+}
+
+/* Dropdown is managed by Magento's dropdownDialog (no hover-open). */
+
+.miniquote-subtotal {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+}
+
+.miniquote-items .miniquote-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 0;
+    border-bottom: 1px solid #f1f1f1;
+}
+
+.miniquote-items .miniquote-item:last-child {
+    border-bottom: 0;
+}
+
+.miniquote-item-name {
+    color: #1a73e8;
+    text-decoration: none;
+    max-width: 200px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.miniquote-actions {
+    margin-top: 10px;
+}
+
+.miniquote-actions .view-quotation {
+    text-decoration: none;
+    font-weight: 600;
+}
+

@@ -1,0 +1,231 @@
+<?php
+/** @var \Invigorate\Quotation\Block\Adminhtml\Quote\Edit $block */
+
+$quote = $block->getQuote();
+if (!$quote) {
+    return;
+}
+
+$items = $block->getItems();
+$quoteId = (int)$quote->getId();
+$customerEmail = (string)$quote->getCustomerEmail();
+$expireRaw = (string)($quote->getData('quotation_expire') ?? '');
+$expireValue = $expireRaw !== '' ? (substr($expireRaw, 0, 10)) : '';
+$status = (int)$quote->getData('is_submited');
+$priceLocked = $status === 2;
+$itemsQty = (float)$block->getQuoteItemsQty();
+$subtotal = (float)$block->getQuoteSubtotal();
+$grandTotal = (float)$block->getQuoteGrandTotal();
+$createdAt = (string)$block->getCreatedAt();
+$updatedAt = (string)$block->getUpdatedAt();
+?>
+
+<section class="admin__page-section invigorate-quotation-admin">
+    <div class="admin__page-section-title">
+        <span class="title"><?= $block->escapeHtml(__('Quotation & Account Information')) ?></span>
+    </div>
+    <div class="admin__page-section-content">
+        <div class="admin__page-section-item invq-quotation-information">
+            <div class="admin__page-section-item-title">
+                <span class="title"><?= $block->escapeHtml(__('Quotation Information')) ?></span>
+            </div>
+            <div class="admin__page-section-item-content">
+                <table class="admin__table-secondary invq-quotation-information-table">
+                    <tr>
+                        <th><?= $block->escapeHtml(__('Quote ID')) ?></th>
+                        <td><?= (int)$quoteId ?></td>
+                    </tr>
+                    <tr>
+                        <th><?= $block->escapeHtml(__('Items Qty')) ?></th>
+                        <td><?= (float)$itemsQty ?></td>
+                    </tr>
+                    <tr>
+                        <th><?= $block->escapeHtml(__('Subtotal')) ?></th>
+                        <td><?= $block->escapeHtml($block->formatPrice((float)$subtotal)) ?></td>
+                    </tr>
+                    <tr>
+                        <th><?= $block->escapeHtml(__('Grand Total')) ?></th>
+                        <td><?= $block->escapeHtml($block->formatPrice((float)$grandTotal)) ?></td>
+                    </tr>
+                    <tr>
+                        <th><?= $block->escapeHtml(__('Created At')) ?></th>
+                        <td><?= $block->escapeHtml($createdAt) ?></td>
+                    </tr>
+                    <tr>
+                        <th><?= $block->escapeHtml(__('Last Modified')) ?></th>
+                        <td><?= $block->escapeHtml($updatedAt) ?></td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <div class="admin__page-section-item invq-customer-information">
+            <div class="admin__page-section-item-title">
+                <span class="title"><?= $block->escapeHtml(__('Customer Information')) ?></span>
+            </div>
+            <div class="admin__page-section-item-content">
+                <table class="admin__table-secondary invq-customer-information-table">
+                    <tr>
+                        <th><?= $block->escapeHtml(__('Email')) ?></th>
+                        <td>
+                            <a href="mailto:<?= $block->escapeHtmlAttr($customerEmail) ?>">
+                                <?= $block->escapeHtml($customerEmail) ?>
+                            </a>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <form class="admin__fieldset" action="<?= $block->escapeUrl($block->getUrl('invigoratequotation/quote/save')) ?>" method="post">
+        <?= $block->getBlockHtml('formkey') ?>
+        <input type="hidden" name="quote_id" value="<?= $quoteId ?>"/>
+
+        <fieldset class="admin__fieldset invq-fieldset-spaced">
+            <table class="admin__table-secondary invq-quotation-edit-table">
+                <tr>
+                    <th><?= $block->escapeHtml(__('Quotation Expire')) ?></th>
+                    <td>
+                        <input type="date"
+                               name="quotation_expire"
+                               value="<?= $block->escapeHtmlAttr($expireValue) ?>"
+                               class="admin__control-text input-text"/>
+                        <p class="note invq-note-tight">
+                            <?= $block->escapeHtml(__('If status is "Proposal Sent" and date is empty, system will auto-set default expiration.')) ?>
+                        </p>
+                    </td>
+                </tr>
+                <tr>
+                    <th><?= $block->escapeHtml(__('Submitted Status')) ?></th>
+                    <td>
+                        <?php
+                        // is_submited values:
+                        //  2 => Proposal Sent
+                        //  1 => Submitted
+                        // -1 => Rejected
+                        $allowedStatuses = [];
+                        if ($status === -1) {
+                            $allowedStatuses = [-1];
+                        } elseif ($status === 2) {
+                            $allowedStatuses = [2, -1];
+                        } else {
+                            // Initial state (Submitted)
+                            $allowedStatuses = [2, 1, -1];
+                        }
+                        ?>
+                        <select name="is_submited" class="admin__control-select select">
+                            <?php foreach ($allowedStatuses as $opt): ?>
+                                <?php
+                                $label = $opt === 2 ? __('Proposal Sent') : ($opt === -1 ? __('Rejected') : __('Submitted'));
+                                ?>
+                                <option value="<?= (int)$opt ?>" <?= $status === (int)$opt ? 'selected' : '' ?>>
+                                    <?= $block->escapeHtml($label) ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                    </td>
+                </tr>
+                <tr>
+                    <th><?= $block->escapeHtml(__('Notes')) ?></th>
+                    <td>
+                        <p class="note invq-notes">
+                            <?= $block->escapeHtml(__('No cart rules are applied to quotations. Price shown here is the saved quotation item price.')) ?>
+                        </p>
+                    </td>
+                </tr>
+            </table>
+        </fieldset>
+
+        <div class="admin__page-section-title invq-section-title-spaced">
+            <span class="title"><?= $block->escapeHtml(__('Quotation Items')) ?></span>
+        </div>
+
+        <table class="admin__table-secondary" id="quotation-items-grid">
+            <thead>
+            <tr>
+                <th><?= $block->escapeHtml(__('Product')) ?></th>
+                <th><?= $block->escapeHtml(__('Qty')) ?></th>
+                <th><?= $block->escapeHtml(__('Price')) ?></th>
+                <th><?= $block->escapeHtml(__('Subtotal')) ?></th>
+            </tr>
+            </thead>
+            <tbody>
+            <?php foreach ($items as $item): ?>
+                <?php
+                    $product = $item->getProduct();
+                    $itemId = (int)$item->getId();
+                ?>
+                <tr>
+                    <td>
+                        <strong><?= $block->escapeHtml($product->getName()) ?></strong>
+                        <?php $options = $block->getItemOptions($item); ?>
+                        <?php if (!empty($options)): ?>
+                            <div class="invq-option-list">
+                                <?php foreach ($options as $option): ?>
+                                    <div><?= $block->escapeHtml($option['label'] ?? '') ?>: <?= /* @noEscape */ $block->getFormattedOptionValue($option) ?></div>
+                                <?php endforeach; ?>
+                            </div>
+                        <?php endif; ?>
+                    </td>
+                    <td><?= (float)$item->getQty() ?></td>
+                    <td>
+                        <?php if ($priceLocked): ?>
+                            <span>
+                                <?= $block->escapeHtml($block->formatPrice((float)$item->getPrice())) ?>
+                            </span>
+                        <?php else: ?>
+                            <input type="number"
+                                   name="prices[<?= $itemId ?>]"
+                                   value="<?= (float)$item->getPrice() ?>"
+                                   step="0.01"
+                                   min="0"/>
+                        <?php endif; ?>
+                    </td>
+                    <td><?= $block->escapeHtml($block->formatPrice((float)$item->getRowTotal())) ?></td>
+                </tr>
+            <?php endforeach; ?>
+            </tbody>
+        </table>
+
+        <div class="invq-actions">
+            <button type="submit" class="action-primary action">
+                <span><?= $block->escapeHtml($priceLocked ? __('Update Expire/Status') : __('Save Prices')) ?></span>
+            </button>
+        </div>
+
+        <?php if ($priceLocked): ?>
+            <div class="note invq-notes invq-note-spaced">
+                <?= $block->escapeHtml(__('Prices are locked because the quotation status is "Proposal Sent".')) ?>
+            </div>
+        <?php endif; ?>
+
+        <div class="admin__fieldset invq-totals invq-totals-spaced">
+            <legend class="admin__legend">
+                <span><?= $block->escapeHtml(__('Order Totals')) ?></span>
+            </legend>
+
+            <table class="data-table admin__table-secondary order-subtotal-table invq-order-totals-table">
+                <tbody>
+                <tr class="col-subtotal">
+                    <td class="label">
+                        <?= $block->escapeHtml(__('Subtotal')) ?>
+                    </td>
+                    <td>
+                        <span><?= $block->escapeHtml($block->formatPrice((float)$subtotal)) ?></span>
+                    </td>
+                </tr>
+                <tr class="col-grand_total">
+                    <td class="label">
+                        <strong><?= $block->escapeHtml(__('Grand Total')) ?></strong>
+                    </td>
+                    <td>
+                        <strong><?= $block->escapeHtml($block->formatPrice((float)$grandTotal)) ?></strong>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </form>
+</section>
+

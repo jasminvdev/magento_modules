@@ -1,36 +1,70 @@
 ## Magento Custom Modules
 
-This directory contains custom Magento 2 modules used in this project. Each module is placed in its own folder under `globleModules`.
+This directory contains custom Magento 2 modules.
 
-- **Base**
-  - **Path**: `Base/`
-  - **Description**: Base adminhtml customizations (DI config, menu, system configuration, admin layout, CSS, and images). Likely used as a shared core/customization layer.
+### Module List
 
-- **ChildProductSearchable**
-  - **Path**: `ChildProductSearchable/`
-  - **Description**: Adds and maintains a “simple SKUs” or similar attribute on products via cron and observers, making child products searchable or easier to manage.
+| Folder | Magento Module Name |
+|---|---|
+| `Base/` | `InvigorateSystems_Base` |
+| `ChildProductSearchable/` | `InvigorateSystems_ChildProductSearchable` |
+| `DropdownOnListing/` | `InvigorateSystems_DropdownOnListing` |
+| `HelloGraphQl/` | `Invigorate_HelloGraphQl` |
+| `HyvaCustomerPopup/` | `InvigorateSystems_HyvaCustomerPopup` |
+| `ProductDisableToRedirect/` | `InvigorateSystems_ProductDisableToRedirect` |
+| `Quotation/` | `Invigorate_Quotation` |
+| `RabbitTest/` | `InvigorateSystems_RabbitTest` |
+| `TestSuccessPage/` | `InvigorateSystems_TestSuccessPage` |
 
-- **DropdownOnListing**
-  - **Path**: `DropdownOnListing/`
-  - **Description**: Frontend/configurable-product customizations (JS mixins, templates, and admin config) to render dropdowns or enhanced selectors on product listings.
+### Module README Links
 
-- **HyvaCustomerPopup**
-  - **Path**: `HyvaCustomerPopup/`
-  - **Description**: Adds customer login / registration popups for Hyvä-based frontend, including system configuration, routes, helpers, plugins, and popup templates.
+- [`Base/README.md`](Base/README.md)
+- [`ChildProductSearchable/README.md`](ChildProductSearchable/README.md)
+- [`DropdownOnListing/README.md`](DropdownOnListing/README.md)
+- [`HelloGraphQl/README.md`](HelloGraphQl/README.md)
+- [`HyvaCustomerPopup/README.md`](HyvaCustomerPopup/README.md)
+- [`ProductDisableToRedirect/README.md`](ProductDisableToRedirect/README.md)
+- [`Quotation/README.md`](Quotation/README.md)
+- [`RabbitTest/README.md`](RabbitTest/README.md)
+- [`TestSuccessPage/README.md`](TestSuccessPage/README.md)
 
-- **ProductDisableToRedirect**
-  - **Path**: `ProductDisableToRedirect/`
-  - **Description**: Observes product-related events and redirects (e.g., from disabled or non-visible products) to search or another safe page.
+### Module Details
 
-- **TestSuccessPage**
-  - **Path**: `TestSuccessPage/`
-  - **Description**: Simple test module providing a frontend route and controller to verify custom success or test pages.
+- `InvigorateSystems_Base` (`Base/`)
+  - Base admin configuration module with admin menu/system config, backend menu plugin, and admin UI styling/assets.
 
-### Enabling Modules
+- `InvigorateSystems_ChildProductSearchable` (`ChildProductSearchable/`)
+  - Maintains child/simple SKU searchability data using setup patch, product-save observer, and scheduled cron updates.
 
-To ensure these modules are recognized by Magento 2, each should also be registered in `app/code` or via composer and have a valid `registration.php` and `etc/module.xml` (already present in this directory).
+- `InvigorateSystems_DropdownOnListing` (`DropdownOnListing/`)
+  - Customizes configurable product option rendering on listing pages using frontend templates, JS mixins, and configurable-product rewrites/plugins.
 
-After placing or symlinking them into your Magento instance, run:
+- `Invigorate_HelloGraphQl` (`HelloGraphQl/`)
+  - Example GraphQL module with `schema.graphqls` and a resolver (`HelloWorld`) for custom GraphQL output/testing.
+
+- `InvigorateSystems_HyvaCustomerPopup` (`HyvaCustomerPopup/`)
+  - Adds Hyva-compatible customer sign-in/register popup flows with frontend routes, layout plugins, templates, and admin config options.
+
+- `InvigorateSystems_ProductDisableToRedirect` (`ProductDisableToRedirect/`)
+  - Uses event observers to redirect users when products are disabled/unavailable, improving storefront navigation behavior.
+
+- `Invigorate_Quotation` (`Quotation/`)
+  - Full quotation workflow module: add/update quote actions, proposal submission/acceptance, admin quote management UI, email templates, cron expiry handling, and quote-related setup patches.
+
+- `InvigorateSystems_RabbitTest` (`RabbitTest/`)
+  - RabbitMQ integration test module with queue topology/publisher/consumer configs, queue processing models, and frontend test controller endpoint.
+
+- `InvigorateSystems_TestSuccessPage` (`TestSuccessPage/`)
+  - Lightweight test module exposing a frontend route/controller for success-page or custom route testing.
+
+### Notes
+
+- Each module contains `registration.php` and `etc/module.xml`.
+- Module names are taken from each `etc/module.xml`.
+
+### Enable / Upgrade
+
+After placing or linking these modules into your Magento instance, run:
 
 ```bash
 php bin/magento setup:upgrade

@@ -1,0 +1,219 @@
+<?php
+/** @var \Invigorate\Quotation\Block\Quote $block */
+
+$quote = $block->getQuote();
+$items = $block->getItems();
+$proposalCheckout = $block->isProposalCheckout();
+$isLoggedInCustomer = $quote && (int)$quote->getCustomerId() > 0;
+?>
+
+<div class="quotation-page">
+
+    <?php if (!$quote || !count($items)): ?>
+        <p><?= $block->escapeHtml(__('You have no items in your quotation.')) ?></p>
+    <?php else: ?>
+        <div class="quotation-container">
+            <form action="<?= $block->escapeUrl($block->getUrl('quotation/quote/update')) ?>" method="post" class="form form-quotation" id="quotation-form">
+                <?= $block->getBlockHtml('formkey') ?>
+
+                <div class="quotation-items table-wrapper">
+                    <table class="data table quotation items" id="quotation-table">
+                        <thead>
+                        <tr>
+                            <th><?= $block->escapeHtml(__('Product')) ?></th>
+                            <th><?= $block->escapeHtml(__('Price')) ?></th>
+                            <th><?= $block->escapeHtml(__('Qty')) ?></th>
+                            <th><?= $block->escapeHtml(__('Subtotal')) ?></th>
+                            <th><?= $block->escapeHtml(__('Action')) ?></th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <?php foreach ($items as $item): ?>
+                            <?php $product = $item->getProduct(); ?>
+                            <tr>
+                                <td class="quotation-product">
+                                    <?php if ($product->getProductUrl()): ?>
+                                        <a href="<?= $block->escapeUrl($product->getProductUrl()) ?>"
+                                        title="<?= $block->escapeHtml($product->getName()) ?>"
+                                        tabindex="-1"
+                                        class="product-item-photo">
+                                    <?php else: ?>
+                                        <span class="product-item-photo">
+                                    <?php endif; ?>
+                                    <?= /* @noEscape */ $block->getProductThumbnailHtml($product) ?>
+                                    <?php if ($product->getProductUrl()): ?>
+                                        </a>
+                                    <?php else: ?>
+                                        </span>
+                                    <?php endif; ?>
+
+                                    <div class="product-item-details">
+                                        <strong class="product-item-name">
+                                            <?php if ($product->getProductUrl()): ?>
+                                                <a href="<?= $block->escapeUrl($product->getProductUrl()) ?>"><?= $block->escapeHtml($product->getName()) ?></a>
+                                            <?php else: ?>
+                                                <?= $block->escapeHtml($product->getName()) ?>
+                                            <?php endif; ?>
+                                        </strong>
+                                        <?php $options = $block->getItemOptions($item); ?>
+                                        <?php if (!empty($options)): ?>
+                                            <dl class="item-options quotation-item-options">
+                                                <?php foreach ($options as $option): ?>
+                                                    <dt><?= $block->escapeHtml($option['label'] ?? '') ?></dt>
+                                                    <dd><?= /* @noEscape */ $block->getFormattedOptionValue($option) ?></dd>
+                                                <?php endforeach; ?>
+                                            </dl>
+                                        <?php endif; ?>
+                                    </div>
+                                </td>
+                                <td>
+                                    <?php if ($proposalCheckout): ?>
+                                        <?= $block->escapeHtml($block->formatPrice((float)$item->getPrice())) ?>
+                                    <?php elseif ($block->canChangePrice()): ?>
+                                        <?php
+                                        $maxProductPrice = (float)$product->getFinalPrice();
+                                        if ($maxProductPrice <= 0) {
+                                            $maxProductPrice = (float)$item->getPrice();
+                                        }
+                                        $maxProductPrice = max(1.0, $maxProductPrice);
+                                        ?>
+                                        <input type="number"
+                                               name="price[<?= (int)$item->getId() ?>]"
+                                               value="<?= (float)$item->getPrice() ?>"
+                                               step="0.01"
+                                               min="1"
+                                               max="<?= $block->escapeHtmlAttr((string)$maxProductPrice) ?>"
+                                               class="input-text price"
+                                               data-max-price="<?= $block->escapeHtmlAttr((string)$maxProductPrice) ?>"/>
+                                    <?php else: ?>
+                                        <?= $block->escapeHtml($block->formatPrice((float)$item->getPrice())) ?>
+                                    <?php endif; ?>
+                                </td>
+                                <td>
+                                    <?php if ($proposalCheckout): ?>
+                                        <?= (float)$item->getQty() ?>
+                                    <?php else: ?>
+                                        <input type="number"
+                                               name="qty[<?= (int)$item->getId() ?>]"
+                                               value="<?= (float)$item->getQty() ?>"
+                                               step="1"
+                                               min="0"
+                                               class="input-text qty"/>
+                                    <?php endif; ?>
+                                </td>
+                                <td><?= $block->escapeHtml($block->formatPrice((float)$item->getRowTotal())) ?></td>
+                                <td>
+                                    <?php if (!$proposalCheckout): ?>
+                                        <button type="submit"
+                                                name="remove_item_id"
+                                                value="<?= (int)$item->getId() ?>"
+                                                class="action action-delete">
+                                            <span><?= $block->escapeHtml(__('Remove')) ?></span>
+                                        </button>
+                                    <?php endif; ?>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                    <?php if (!$proposalCheckout): ?>
+                        <div class="quotation-actions main actions">
+                            <button type="submit" class="action primary quotation-update">
+                                <span><?= $block->escapeHtml(__('Update Quotation')) ?></span>
+                            </button>
+                            <button type="submit"
+                                    formaction="<?= $block->escapeUrl($block->getUrl('quotation/quote/clear')) ?>"
+                                    class="action secondary quotation-clear">
+                                <span><?= $block->escapeHtml(__('Clear Quotation')) ?></span>
+                            </button>
+                        </div>
+                    <?php endif; ?>
+                </div>
+
+                
+
+                <div class="quotation-summary">
+                    <strong class="quotation-summary-title"><?= $block->escapeHtml(__('Summary')) ?></strong>
+                    <div class="quotation-summary-content">
+                        <div class="quotation-totals-row quotation-subtotal">
+                            <span class="label"><?= $block->escapeHtml(__('Subtotal')) ?></span>
+                            <span class="value price"><?= $block->escapeHtml($block->formatPrice((float)$quote->getSubtotal())) ?></span>
+                        </div>
+                        <div class="quotation-totals-row quotation-items-count">
+                            <span class="label"><?= $block->escapeHtml(__('Items')) ?></span>
+                            <span class="value count"><?= (float)$quote->getItemsQty() ?></span>
+                        </div>
+                    <?php if (!$isLoggedInCustomer): ?>
+                        <div class="quotation-customer-email">
+                            <label for="quotation_customer_email" class="label quotation-customer-email-label">
+                                <?= $block->escapeHtml(__('Customer Email')) ?>
+                            </label>
+                            <input type="email"
+                                   id="quotation_customer_email"
+                                   name="customer_email"
+                                   value="<?= $block->escapeHtmlAttr((string)$quote->getCustomerEmail()) ?>"
+                                   placeholder="<?= $block->escapeHtmlAttr(__('Enter customer email')) ?>"
+                                   class="quotation-customer-email-input"
+                                   <?= $proposalCheckout ? 'readonly="readonly"' : '' ?>/>
+                        </div>
+                    <?php endif; ?>
+                        <div class="quotation-summary-actions">
+                            <?php if ($proposalCheckout): ?>
+                                <button type="submit"
+                                        formaction="<?= $block->escapeUrl($block->getUrl('quotation/quote/proposalaccept')) ?>"
+                                        class="action primary quotation-submit">
+                                    <span><?= $block->escapeHtml(__('Checkout Quotation')) ?></span>
+                                </button>
+                            <?php else: ?>
+                                <button type="submit"
+                                        formaction="<?= $block->escapeUrl($block->getUrl('quotation/quote/submit')) ?>"
+                                        class="action primary quotation-submit">
+                                    <span><?= $block->escapeHtml(__('Submit Quotation')) ?></span>
+                                </button>
+                            <?php endif; ?>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    <?php endif; ?>
+</div>
+
+<?php if (!$proposalCheckout && $block->canChangePrice()): ?>
+<script type="text/x-magento-init">
+{
+    "#quotation-form": {
+        "Magento_Ui/js/core/app": {
+            "components": {
+                "quotationPriceValidation": {
+                    "component": "uiComponent",
+                    "initialize": "function () {\
+                        var form = document.getElementById('quotation-form');\
+                        if (!form) { return this; }\
+                        form.addEventListener('submit', function (event) {\
+                            var invalidMessage = '';\
+                            var inputs = form.querySelectorAll('input.price[data-max-price]');\
+                            for (var i = 0; i < inputs.length; i++) {\
+                                var input = inputs[i];\
+                                var value = parseFloat(input.value);\
+                                var max = parseFloat(input.getAttribute('data-max-price'));\
+                                if (!isFinite(value) || value < 1 || value > max) {\
+                                    invalidMessage = 'Price must be between 1 and ' + max.toFixed(2) + '.';\
+                                    input.focus();\
+                                    break;\
+                                }\
+                            }\
+                            if (invalidMessage) {\
+                                event.preventDefault();\
+                                window.alert(invalidMessage);\
+                            }\
+                        });\
+                        return this;\
+                    }"
+                }
+            }
+        }
+    }
+}
+</script>
+<?php endif; ?>

@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright © Invigorate.
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Email:etc/email_templates.xsd">
+    <template
+        id="invigoratequotation_proposal_sent_template"
+        label="Quotation Proposal Sent"
+        file="quotation_proposal_sent.html"
+        type="html"
+        module="Invigorate_Quotation"
+        area="frontend"/>
+
+    <template
+        id="invigoratequotation_rejected_template"
+        label="Quotation Rejected"
+        file="quotation_rejected.html"
+        type="html"
+        module="Invigorate_Quotation"
+        area="frontend"/>
+</config>
+
